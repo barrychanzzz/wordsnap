@@ -1,0 +1,1 @@
+{"name": "wordsnap-extension", "version": "1.0.0", "description": "WordSnap Chrome Extension - 划线翻译学习工具", "private": true, "scripts": {"dev": "echo '开发模式：在 chrome://extensions 加载 extension 目录'", "build": "echo '生产构建'"}, "devDependencies": {"esbuild": "^0.20.0"}}

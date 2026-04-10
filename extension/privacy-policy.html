@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WordSnap 隐私政策</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { 
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans SC', sans-serif;
+    max-width: 720px; 
+    margin: 40px auto; 
+    padding: 20px; 
+    color: #3E2C1C; 
+    line-height: 1.8;
+    background: #FFFDF8;
+  }
+  h1 { 
+    color: #3E2C1C; 
+    border-bottom: 2px solid #8B6914; 
+    padding-bottom: 12px;
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .update-date { color: #888; font-size: 14px; margin-bottom: 30px; }
+  h2 { color: #5a4020; margin-top: 36px; font-size: 20px; }
+  p { margin-bottom: 14px; }
+  ul, ol { margin-bottom: 14px; padding-left: 24px; }
+  li { margin-bottom: 6px; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 16px 0;
+    font-size: 14px;
+  }
+  th, td {
+    border: 1px solid #D4C4A8;
+    padding: 10px 12px;
+    text-align: left;
+  }
+  th { background: #F5EDDA; color: #3E2C1C; font-weight: 600; }
+  code {
+    background: #F5EDDA;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 13px;
+  }
+  a { color: #8B6914; }
+</style>
+</head>
+<body>
+
+<h1>📖 WordSnap 隐私政策</h1>
+<p class="update-date">最后更新：2025 年 4 月</p>
+
+<h2>1. 数据收集</h2>
+<p>WordSnap 尊重您的隐私。以下是本扩展的数据处理方式：</p>
+<ul>
+  <li><strong>选中的文本</strong> — 仅在您主动选中英文单词时，将该单词发送至本地后端服务进行翻译处理。我们不扫描或记录页面内容。</li>
+  <li><strong>翻译记录</strong> — 查询的单词及其翻译结果存储在您<strong>本地设备</strong>的 SQLite 数据库中，不会上传到任何远程服务器。</li>
+  <li><strong>外部 API 调用</strong> — 本地后端服务可能会请求以下 API 以提供翻译服务：
+    <ul>
+      <li><code>Free Dictionary API</code> — 获取英文释义、音标、例句</li>
+      <li><code>MyMemory Translation API</code> — 获取中文翻译</li>
+    </ul>
+    仅将待翻译的单词发送给这些服务。
+  </li>
+</ul>
+
+<h2>2. 数据存储</h2>
+<p>所有用户数据均存储在您的本地设备上：</p>
+<table>
+  <tr><th>数据类型</th><th>存储位置</th></tr>
+  <tr><td>单词翻译记录</td><td>本地 SQLite 数据库文件</td></tr>
+  <tr><td>扩展设置偏好</td><td>Chrome Storage API（本地）</td></tr>
+  <tr><td>个人身份信息</td><td>不收集</td></tr>
+</table>
+<p>我们不会向任何服务器发送个人身份信息或使用统计数据。</p>
+
+<h2>3. 权限说明</h2>
+<p>本扩展请求以下权限的原因：</p>
+<table>
+  <tr><th>权限</th><th>用途</th></tr>
+  <tr><td><code>&lt;all_urls&gt;</code></td><td>在所有网页上注入划词翻译脚本</td></tr>
+  <tr><td><code>storage</code></td><td>保存用户设置偏好</td></tr>
+  <tr><td><code>activeTab</code></td><td>获取当前活动标签页信息</td></tr>
+  <tr><td><code>scripting</code></td><td>动态脚本注入能力</td></tr>
+  <tr><td><code>contextMenus</code></td><td>右键菜单快捷翻译功能</td></tr>
+  <tr><td><code>localhost:3210</code></td><td>与本地后端服务通信</td></tr>
+</table>
+
+<h2>4. 用户权利</h2>
+<ul>
+  <li>✅ 您可以随时通过 Chrome 扩展管理页面卸载本扩展，所有数据将被清除</li>
+  <li>✅ 您可以随时删除本地数据库文件以清除所有学习记录</li>
+  <li>✅ 我们不追踪浏览行为，不含任何分析代码或遥测功能</li>
+  <li>✅ 本扩展不含广告</li>
+</ul>
+
+<h2>5. 第三方服务</h2>
+<table>
+  <tr><th>服务</th><th>用途</th><th>数据处理</th></tr>
+  <tr><td>Free Dictionary API</td><td>英文释义、音标、例句</td><td>仅发送查询的单词</td></tr>
+  <tr><td>MyMemory Translation API</td><td>英译中文翻译</td><td>仅发送待翻译的文本</td></tr>
+</table>
+<p>这些第三方服务的隐私政策：</p>
+<ul>
+  <li>Free Dictionary API：<a href="https://dictionaryapi.dev/" target="_blank">dictionaryapi.dev</a></li>
+  <li>MyMemory：<a href="https://mymemory.translated.net/" target="_blank">mymemory.translated.net</a></li>
+</ul>
+
+<h2>6. 安全性</h2>
+<ul>
+  <li>使用 Manifest V3 标准（Chrome 最新的安全规范）</li>
+  <li>无远程代码加载 — 所有逻辑均在本地执行</li>
+  <li>无内联脚本 — 符合 MV3 内容安全策略要求</li>
+  <li>通信仅限本地 localhost 和公开的免费 API</li>
+</ul>
+
+<h2>7. 联系我们</h2>
+<p>如有任何关于隐私的问题，请通过以下方式联系：</p>
+<ul>
+  <li>📧 Email: <span id="contact-email">请替换为你的邮箱</span></li>
+  <li>🐙 GitHub Issues: <span id="contact-github">请替换为你的仓库地址</span>/issues</li>
+</ul>
+
+<h2>8. 政策更新</h2>
+<p>如果我们更新此隐私政策，将在此处更新日期。重大变更将通过扩展内的通知告知用户。</p>
+
+<hr style="border:none;border-top:1px solid #D4C4A8;margin:30px 0;">
+<p style="color:#888;font-size:13px;text-align:center;">
+  WordSnap © 2025 — 让背单词像翻笔记一样自然
+</p>
+
+</body>
+</html>

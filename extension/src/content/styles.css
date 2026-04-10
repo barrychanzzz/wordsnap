@@ -1,0 +1,457 @@
+/**
+ * WordSnap Tooltip Styles
+ * Warm Academic / Paper Notebook aesthetic
+ */
+
+/* ===== Base Tooltip ===== */
+.wordsnap-tooltip {
+  position: absolute;
+  width: 340px;
+  max-height: 500px;
+  overflow-y: auto;
+  
+  /* Paper texture background */
+  background: #FFFDF8;  /* Warm cream */
+  border: 1px solid #D4C4A8;  /* Parchment border */
+  border-radius: 10px;
+  
+  box-shadow: 
+    0 4px 20px rgba(107, 78, 43, 0.15),
+    0 1px 3px rgba(0,0,0,0.08),
+    inset 0 1px 0 rgba(255,255,255,0.7);
+  
+  font-family: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #3E2C1C;  /* Dark brown text */
+  
+  z-index: 2147483647;
+  
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  animation: ws-slideIn 0.2s ease-out;
+}
+
+@keyframes ws-slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.wordsnap-tooltip.ws-fade-out {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+}
+
+/* ===== Header ===== */
+.ws-tooltip-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px dashed #D4C4A8;
+}
+
+.ws-word {
+  font-size: 17px;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  color: #5D4037;  /* Deep coffee */
+}
+
+.ws-phonetic {
+  font-family: 'Lucida Sans Unicode', sans-serif;
+  font-size: 13px;
+  color: #8B7355;
+  font-style: italic;
+}
+
+.ws-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: #A0916F;
+  background: #F5EDDA;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+/* ===== Audio Button ===== */
+.ws-audio-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 4px;
+  border-radius: 50%;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.ws-audio-btn:hover {
+  transform: scale(1.2);
+  background: rgba(139, 105, 20, 0.1);
+}
+
+.ws-audio-btn:active {
+  transform: scale(0.95);
+}
+
+/* ===== Primary Chinese Translation (prominent) ===== */
+.ws-primary-zh {
+  padding: 8px 0 12px;
+}
+
+.ws-zh-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.ws-zh-group:last-child {
+  margin-bottom: 0;
+}
+
+.ws-pos-mini {
+  display: inline-block;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: #fff;
+  letter-spacing: 0.3px;
+  flex-shrink: 0;
+}
+
+.ws-zh-text {
+  font-size: 16px;
+  font-weight: 600;
+  color: #3E2C1C;  /* Dark brown */
+  line-height: 1.5;
+}
+
+/* ===== Collapsible Detail Section ===== */
+.ws-detail-toggle {
+  font-size: 11px;
+  color: #A0916F;
+  cursor: pointer;
+  padding: 6px 0;
+  border-top: 1px dashed #EDE4D0;
+  margin-top: 6px;
+  user-select: none;
+  transition: color 0.15s ease;
+}
+
+.ws-detail-toggle:hover {
+  color: #8B6914;
+}
+
+.ws-detail-content {
+  animation: ws-slideDown 0.2s ease-out;
+}
+
+@keyframes ws-slideDown {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 400px; }
+}
+
+/* ===== Body / Meanings (now for English details only) ===== */
+.ws-tooltip-body {
+  padding: 10px 14px;
+}
+
+.ws-pos-section {
+  margin-bottom: 10px;
+}
+
+.ws-pos-section:last-child {
+  margin-bottom: 0;
+}
+
+/* POS Tags - colored like highlighter markers */
+.ws-pos-tag {
+  display: inline-block;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 3px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.ws-definitions {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid #E8DFCC;
+}
+
+/* English detail items inside collapsible section */
+.ws-en-detail {
+  font-size: 12px;
+  color: #6B5B4F;
+  line-height: 1.5;
+  margin-bottom: 4px;
+  padding-left: 10px;
+  border-left: 2px solid #E8DFCC;
+}
+
+.ws-example-inline {
+  display: block;
+  font-size: 11px;
+  color: #9E8B70;
+  font-style: italic;
+  margin-top: 3px;
+}
+
+.ws-definition-item {
+  margin-bottom: 6px;
+}
+
+.ws-def-en {
+  display: block;
+  font-size: 13px;
+  color: #5D4037;
+}
+
+.ws-def-zh {
+  display: block;
+  font-size: 13px;
+  color: #8B6914;
+  font-weight: 500;
+}
+
+.ws-example {
+  font-size: 12px;
+  color: #9E8B70;
+  margin-top: 3px;
+  font-style: italic;
+  padding-left: 8px;
+}
+
+/* ===== Footer ===== */
+.ws-tooltip-footer {
+  padding: 6px 14px 10px;
+  border-top: 1px dashed #EDE4D0;
+  text-align: right;
+}
+
+.ws-brand {
+  font-size: 11px;
+  color: #BFA76A;
+  letter-spacing: 0.5px;
+}
+
+/* ===== Loading State ===== */
+.ws-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 14px;
+  color: #8B7355;
+  font-style: italic;
+}
+
+.ws-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #E8DFCC;
+  border-top-color: #8B6914;
+  border-radius: 50%;
+  animation: ws-spin 0.6s linear infinite;
+}
+
+@keyframes ws-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Error States ===== */
+.ws-error-badge {
+  font-size: 16px;
+}
+
+.ws-error-msg {
+  color: #9E5B3A;
+  font-size: 13px;
+  padding: 8px 0;
+  line-height: 1.6;
+}
+
+.ws-no-result {
+  color: #A0916F;
+  font-style: italic;
+  text-align: center;
+  padding: 8px 0;
+}
+
+/* ===== Scrollbar (paper feel) ===== */
+.wordsnap-tooltip::-webkit-scrollbar {
+  width: 6px;
+}
+.wordsnap-tooltip::-webkit-scrollbar-track {
+  background: transparent;
+}
+.wordsnap-tooltip::-webkit-scrollbar-thumb {
+  background: #D4C4A8;
+  border-radius: 3px;
+}
+.wordsnap-tooltip::-webkit-scrollbar-thumb:hover {
+  background: #C4B498;
+}
+
+/* ===== Correction Notice (partial word auto-corrected) ===== */
+.ws-correction-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  margin: 4px -14px 0;
+  background: linear-gradient(135deg, #FFF9E6, #FFF3D6);
+  border-left: 3px solid #E6A23C;
+  font-size: 12px;
+  color: #996515;
+}
+
+.ws-correction-icon {
+  flex-shrink: 0;
+}
+
+.ws-correction-text {
+  line-height: 1.4;
+}
+
+.ws-correction-method {
+  color: #B08A40;
+  font-size: 11px;
+}
+
+/* ===== Example Sentences Section ===== */
+.ws-examples-section {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #EDE4D0;
+}
+
+.ws-examples-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: #8B6914;
+  margin-bottom: 6px;
+  letter-spacing: 0.3px;
+}
+
+.ws-example-item {
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  background: rgba(139, 105, 20, 0.04);
+  border-radius: 6px;
+  border-left: 2px solid #E8DFCC;
+}
+
+.ws-example-item:last-child {
+  margin-bottom: 0;
+}
+
+.ws-example-en {
+  font-size: 13px;
+  color: #3E2C1C;
+  line-height: 1.5;
+  margin: 0 0 3px 0;
+  font-style: italic;
+}
+
+.ws-example-zh {
+  font-size: 12px;
+  color: #6B5B4F;
+  line-height: 1.5;
+  margin: 0;
+  padding-left: 4px;
+}
+
+/* ===== No Translation Message (skip saving) ===== */
+.ws-no-translation {
+  text-align: center;
+  padding: 16px 14px;
+  color: #A0916F;
+  font-size: 13px;
+  font-style: italic;
+}
+
+/* ===== POS-Grouped Example Sentences ===== */
+.ws-example-pos-group {
+  margin-bottom: 10px;
+}
+
+.ws-example-pos-group:last-child {
+  margin-bottom: 0;
+}
+
+.ws-example-pos-header {
+  display: inline-block;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #5D4037;
+  padding: 2px 8px;
+  margin-bottom: 5px;
+  border-left: 3px solid #8B6914;
+  background: rgba(139, 105, 20, 0.05);
+  border-radius: 0 4px 4px 0;
+  letter-spacing: 0.3px;
+}
+
+/* Generated conversation example tag */
+.ws-ex-gen-tag {
+  display: inline-block;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 9px;
+  font-weight: 600;
+  color: #8B6914;
+  background: rgba(139, 105, 20, 0.08);
+  padding: 1px 5px;
+  border-radius: 3px;
+  margin-left: 5px;
+  vertical-align: middle;
+  letter-spacing: 0.2px;
+}
+
+/* ===== Drag-to-Move ===== */
+.wordsnap-tooltip.ws-dragging {
+  box-shadow:
+    0 8px 32px rgba(107, 78, 43, 0.25),
+    0 2px 8px rgba(0,0,0,0.12);
+  opacity: 0.95;
+}
+
+/* Drag hint — subtle indicator that header is draggable */
+.ws-tooltip-header::before {
+  content: '⋮⋮';
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #D4C4A8;
+  font-size: 12px;
+  letter-spacing: -2px;
+  line-height: 1;
+  pointer-events: none;
+  transition: color 0.15s ease;
+  opacity: 0;
+}
+
+.ws-tooltip-header:hover::before,
+.wordsnap-tooltip.ws-dragging .ws-tooltip-header::before {
+  opacity: 1;
+  color: #BFA76A;
+}
+
+/* Position header relative for drag grip icon */
+.ws-tooltip-header {
+  position: relative;
+}

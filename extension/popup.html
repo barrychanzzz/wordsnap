@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=400">
+  <title>WordSnap - 划线翻译学英语</title>
+  <link rel="stylesheet" href="src/styles/popup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Navigation Tabs -->
+    <nav class="ws-nav">
+      <button class="ws-tab active" data-view="dashboard" title="概览">📊</button>
+      <button class="ws-tab" data-view="words" title="单词本">📖</button>
+      <button class="ws-tab" data-view="flashcards" title="闪卡">🎴</button>
+      <button class="ws-tab" data-view="quiz" title="测验">✏️</button>
+    </nav>
+
+    <!-- ===== Dashboard View ===== -->
+    <section id="view-dashboard" class="ws-view ws-active">
+      <header class="ws-header">
+        <h1>📖 WordSnap</h1>
+        <p class="ws-subtitle">今日学习概览</p>
+        <span class="ws-date" id="dashboardDate"></span>
+      </header>
+
+      <!-- Stats Cards -->
+      <div class="ws-stats-grid">
+        <div class="ws-stat-card">
+          <span class="ws-stat-num" id="statTodayWords">0</span>
+          <span class="ws-stat-label">今日新词</span>
+        </div>
+        <div class="ws-stat-card">
+          <span class="ws-stat-num" id="statTotalWords">0</span>
+          <span class="ws-stat-label">总词汇量</span>
+        </div>
+        <div class="ws-stat-card">
+          <span class="ws-stat-num" id="statTotalTrans">0</span>
+          <span class="ws-stat-label">总翻译次数</span>
+        </div>
+      </div>
+
+      <!-- POS Breakdown -->
+      <div class="ws-section">
+        <h3>📂 词性分布</h3>
+        <div class="ws-pos-bars" id="posBreakdown"></div>
+      </div>
+
+      <!-- Top Words -->
+      <div class="ws-section">
+        <h3>🔥 高频查询</h3>
+        <ul class="ws-top-words" id="topWords"></ul>
+      </div>
+
+      <!-- Recent Words -->
+      <div class="ws-section">
+        <h3>🕐 最近翻译</h3>
+        <ul class="ws-recent-list" id="recentWords"></ul>
+      </div>
+
+      <!-- Server Status -->
+      <div class="ws-server-status" id="serverStatus">
+        <span class="status-dot"></span>
+        <span class="status-text">检测后端连接...</span>
+      </div>
+    </section>
+
+    <!-- ===== Words View (by POS) ===== -->
+    <section id="view-words" class="ws-view">
+      <header class="ws-header-sm">
+        <h2>📖 单词本</h2>
+      </header>
+
+      <div class="ws-pos-tabs">
+        <button class="ws-pos-tab active" data-pos="noun">🔵 名词</button>
+        <button class="ws-pos-tab" data-pos="verb">🟢 动词</button>
+        <button class="ws-pos-tab" data-pos="adjective">🟡 形容词</button>
+        <button class="ws-pos-tab" data-pos="adverb">🟣 副词</button>
+      </div>
+
+      <div class="ws-word-list-container">
+        <ul class="ws-word-list" id="wordListByPos"></ul>
+        <p class="ws-empty" id="emptyWordList">暂无该分类的单词，去网页上划选翻译吧！</p>
+      </div>
+    </section>
+
+    <!-- ===== Flashcard View ===== -->
+    <section id="view-flashcards" class="ws-view">
+      <header class="ws-header-sm">
+        <h2>🎴 今日闪卡</h2>
+        <span class="ws-badge" id="flashCount">0 张</span>
+      </header>
+
+      <div class="ws-flashcard-area" id="flashcardArea">
+        <div class="ws-flashcard" id="flashCard">
+          <div class="ws-flash-inner">
+            <div class="ws-flash-front">
+              <span class="ws-flash-word" id="flashWord"></span>
+              <span class="ws-flash-hint">点击翻转 ↻</span>
+            </div>
+            <div class="ws-flash-back">
+              <span class="ws-flash-zh" id="flashZh"></span>
+              <span class="ws-flash-pos" id="flashPos"></span>
+              <p class="ws-flash-example" id="flashExample"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-flash-controls">
+        <button class="ws-btn ws-btn-secondary" id="prevFlash">◀ 上一个</button>
+        <span class="ws-flash-counter"><span id="flashIndex">0</span>/<span id="flashTotal">0</span></span>
+        <button class="ws-btn ws-btn-secondary" id="nextFlash">下一个 ▶</button>
+      </div>
+
+      <button class="ws-btn ws-btn-primary ws-full-width" id="speakFlashBtn">🔊 朗读当前单词</button>
+    </section>
+
+    <!-- ===== Quiz View ===== -->
+    <section id="view-quiz" class="ws-view">
+      <header class="ws-header-sm">
+        <h2>✏️ 每日测验</h2>
+      </header>
+
+      <div class="ws-quiz-type-selector">
+        <button class="ws-quiz-type-btn active" data-type="spelling">📝 拼写</button>
+        <button class="ws-quiz-type-btn" data-type="matching">🔗 对照</button>
+        <button class="ws-quiz-type-btn" data-type="listening">🎧 听力</button>
+        <button class="ws-quiz-type-btn" data-type="cycle">🔄 循环</button>
+      </div>
+
+      <!-- Quiz Container -->
+      <div class="ws-quiz-container" id="quizContainer">
+        <!-- Quiz content rendered dynamically -->
+        <div class="ws-quiz-start" id="quizStart">
+          <p>选择一种测试模式开始今日测验</p>
+          <button class="ws-btn ws-btn-primary ws-full-width" id="startQuizBtn">开始测验</button>
+        </div>
+
+        <!-- Quiz Question (hidden initially) -->
+        <div class="ws-quiz-question hidden" id="quizQuestion">
+          <div class="ws-quiz-progress">
+            <div class="ws-progress-bar"><div class="ws-progress-fill" id="progressFill"></div></div>
+            <span class="ws-progress-text" id="progressText">0/0</span>
+          </div>
+          
+          <div class="ws-question-content" id="questionContent"></div>
+          
+          <div class="ws-quiz-options" id="quizOptions"></div>
+          
+          <div class="ws-quiz-input-area" id="quizInputArea">
+            <input type="text" class="ws-input" id="quizInput" placeholder="输入答案..." autocomplete="off">
+            <button class="ws-btn ws-btn-primary" id="submitAnswer">提交</button>
+          </div>
+
+          <div class="ws-feedback" id="quizFeedback"></div>
+        </div>
+
+        <!-- Quiz Results (hidden initially) -->
+        <div class="ws-quiz-results hidden" id="quizResults">
+          <h3>🏆 测验完成！</h3>
+          <div class="ws-score-circle" id="scoreCircle"></div>
+          <div class="ws-score-details" id="scoreDetails"></div>
+          <button class="ws-btn ws-btn-primary ws-full-width" id="retryQuizBtn">再来一次</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Panel (slide-in) -->
+  <aside class="ws-settings-overlay" id="settingsOverlay">
+    <div class="ws-settings-panel">
+      <h3>⚙️ 设置</h3>
+      
+      <label class="ws-setting-row">
+        <span>后端服务地址</span>
+        <input type="text" id="settingServerUrl" placeholder="http://localhost:3210">
+      </label>
+      
+      <div class="ws-settings-actions">
+        <button class="ws-btn ws-btn-secondary" id="cancelSettings">取消</button>
+        <button class="ws-btn ws-btn-primary" id="saveSettings">保存</button>
+      </div>
+    </div>
+  </aside>
+
+  <script src="src/popup.js" type="module"></script>
+</body>
+</html>

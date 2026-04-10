@@ -1,0 +1,17 @@
+node_modules/
+server/data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.DS_Store
+dist/
+
+# WorkBuddy internal (不要上传到公开仓库)
+.workbuddy/
+
+# Build releases
+releases/
+
+# Test scripts
+test-fix.js
