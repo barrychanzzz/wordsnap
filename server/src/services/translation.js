@@ -38,6 +38,17 @@ function normalizePOS(pos) {
 }
 
 // ========================
+// Shared Helpers
+// ========================
+
+/** Ensure a meanings array has at least one fallback noun entry */
+function ensureDefaultMeaning(meanings, wordText) {
+  if (meanings.length === 0) {
+    meanings.push({ partOfSpeech: 'noun', definitionEn: wordText, exampleSentence: '' });
+  }
+}
+
+// ========================
 // Dictionary API (v1 format)
 // ========================
 
@@ -58,10 +69,6 @@ function cleanPhonetic(raw) {
   
   // Remove parenthesized alternative sounds like (ɹ), (ə), etc.
   p = p.replace(/[()]/g, '');
-  
-  // Remove syllable separator dots (optional — keep for readability)
-  // Commented out: some users prefer dots for syllable breaks
-  // p = p.replace(/(?<=[^\s])\.(?=[aeiouəɪɛɔʊɑæɒʌɜɚɝɹ])/gi, '');
   
   // Fix truncated phonetics ending with hyphen (e.g., /ˈkjɔː-/)
   if (p.endsWith('-') && p.length < 10) {
@@ -125,15 +132,11 @@ async function fetchFromDictionary(word) {
     const entry = data[0];
     const wordText = entry.word || word;
     
-    // Extract phonetic — use smart selection (longest valid, clean)
+    // Extract phonetic + audio in single pass
     let phonetic = '';
-    if (entry.phonetics && Array.isArray(entry.phonetics)) {
-      phonetic = selectBestPhonetic(entry.phonetics);
-    }
-    
-    // Extract audio URL
     let audioUrl = '';
     if (entry.phonetics && Array.isArray(entry.phonetics)) {
+      phonetic = selectBestPhonetic(entry.phonetics);
       const withAudio = entry.phonetics.find(p => p.audio);
       if (withAudio) audioUrl = withAudio.audio;
     }
@@ -160,16 +163,14 @@ async function fetchFromDictionary(word) {
     }
     
     // If still no meanings, create a basic noun entry
-    if (meanings.length === 0) {
-      meanings.push({
-        partOfSpeech: 'noun',
-        definitionEn: wordText,
-        exampleSentence: '',
-      });
-    }
-    
+    ensureDefaultMeaning(meanings, wordText);
+
     return { word: wordText, phonetic, audioUrl, meanings };
   } catch (error) {
+    console.warn(`    [oxford] Error for "${word}":`, error.message);
+    return null;
+  }
+} catch (error) {
     console.error(`Dict error "${word}":`, error.message);
     return null;
   }
@@ -224,31 +225,23 @@ async function fetchFromOxford(word) {
     const result = data.results[0];
     const wordText = result.word || word;
 
-    // === Extract phonetic ===
+    // === Extract phonetic & audio (helper avoids duplication) ===
     let phonetic = '';
     let audioUrl = '';
 
+    function extractPronunciations(pronunciations) {
+      for (const pron of pronunciations || []) {
+        if (!phonetic && pron.phoneticSpelling) phonetic = cleanPhonetic(pron.phoneticSpelling);
+        if (!audioUrl && pron.audioUrl) audioUrl = pron.audioUrl;
+        if (phonetic && audioUrl) return true;
+      }
+      return false;
+    }
+
     for (const lexEntry of result.lexicalEntries || []) {
       for (const entry of lexEntry.entries || []) {
-        for (const pron of entry.pronunciations || []) {
-          if (pron.phoneticSpelling && !phonetic) {
-            phonetic = cleanPhonetic(pron.phoneticSpelling);
-          }
-          if (pron.audioUrl && !audioUrl) {
-            audioUrl = pron.audioUrl;
-          }
-          if (phonetic && audioUrl) break;
-        }
-        // Also check lexicalEntry-level pronunciations
-        for (const pron of lexEntry.pronunciations || []) {
-          if (pron.phoneticSpelling && !phonetic) {
-            phonetic = cleanPhonetic(pron.phoneticSpelling);
-          }
-          if (pron.audioUrl && !audioUrl) {
-            audioUrl = pron.audioUrl;
-          }
-          if (phonetic && audioUrl) break;
-        }
+        if (extractPronunciations(entry.pronunciations)) break;
+        if (extractPronunciations(lexEntry.pronunciations)) break;
       }
       if (phonetic) break;
     }
@@ -274,20 +267,9 @@ async function fetchFromOxford(word) {
     }
 
     // If still no meanings, create a basic noun entry
-    if (meanings.length === 0) {
-      meanings.push({
-        partOfSpeech: 'noun',
-        definitionEn: wordText,
-        exampleSentence: '',
-      });
-    }
+    ensureDefaultMeaning(meanings, wordText);
 
     return { word: wordText, phonetic, audioUrl, meanings };
-  } catch (error) {
-    console.warn(`    [oxford] Error for "${word}":`, error.message);
-    return null;
-  }
-}
 
 /**
  * Recursively extract senses from Oxford's nested sense/subsense structure.
@@ -397,6 +379,12 @@ const GARBAGE_PATTERNS = [
   /^[-=+#]+$/,            // Symbol-only
 ];
 
+// Known-bad translations from MyMemory that should be rejected
+const BAD_TRANSLATIONS = {
+  'run': ['得分', '跑'],
+  'elaborate': [],
+};
+
 // ========================
 // Translation Correction Table
 // ========================
@@ -433,7 +421,6 @@ const TRANSLATION_OVERRIDES = {
   'show': { verb: '展示；显示；表明', noun: '展览；表演' },
   'hear': { verb: '听到；听见；听取', noun: '听力范围' },
   'play': { verb: '玩；演奏；扮演', noun: '游戏；戏剧；比赛' },
-  'run': { verb: '跑；运行；经营', noun: '跑；运行；连续' },
   'move': { verb: '移动；搬家；感动', noun: '移动；行动；步骤' },
   'live': { verb: '居住；生活；生存', noun: '现场直播；生活' },
   'believe': { verb: '相信；认为', noun: '信仰；信念' },
@@ -504,6 +491,7 @@ const TRANSLATION_OVERRIDES = {
 function isGarbageTranslation(text) {
   if (!text || typeof text !== 'string') return true;
   const trimmed = text.trim();
+  // Empty/whitespace is caught by GARBAGE_PATTERNS[1] = /^\s*$/
   if (trimmed.length === 0) return true;
   for (const pattern of GARBAGE_PATTERNS) {
     if (pattern.test(trimmed)) return true;
@@ -629,12 +617,6 @@ async function smartTranslate(definitionEn, word, pos) {
     const winner = candidates[0];
     
     // Final quality gate: reject known-bad translations
-    const BAD_TRANSLATIONS = {
-      'run': ['得分', '得分', '跑', '跑'],  // MyMemory's wrong translation for run
-      'elaborate': [],  // anything from API is likely wrong
-    };
-    
-    // If this word is in the bad list and the result matches a bad value
     const badValues = BAD_TRANSLATIONS[lookupKey];
     if (badValues && badValues.includes(winner.text)) {
       // Fall through to override table instead
@@ -708,97 +690,6 @@ const WORD_SUFFIXES = [
   'ful', 'less', 'ous', 'ive', 'al', 'ic', 'ed', 'er', 'est', 'ly',
   's', 'es', "'s",
 ];
-
-/**
- * Try to find the correct complete word from an incomplete/partial selection.
- * E.g., "pensing" → "pens" (or "think" via more complex logic)
- *       "bestperforming" → "perform"
- * Returns the corrected word, or original if no correction found.
- */
-async function correctPartialWord(word) {
-  // Strategy 1: Strip common suffixes to get root
-  const lowerWord = word.toLowerCase();
-  
-  for (const suffix of WORD_SUFFIXES) {
-    if (lowerWord.endsWith(suffix) && lowerWord.length > suffix.length + 2) {
-      const root = lowerWord.slice(0, -suffix.length);
-      // Try Oxford first for corrected root
-      try {
-        const oxfordResult = await fetchFromOxford(root);
-        if (oxfordResult && oxfordResult.meanings?.length > 0) {
-          console.log(`  [partial fix] "${word}" → "${root}" [oxford]`);
-          return { word: root, method: `去${suffix}` };
-        }
-        // Fallback to Free Dictionary
-        const testRes = await fetch(`${DICT_API_BASE}${encodeURIComponent(root)}`);
-        if (testRes.ok) {
-          const data = await testRes.json();
-          if (Array.isArray(data) && data.length > 0 && data[0].meaning) {
-            console.log(`  [partial fix] "${word}" → "${root}"`);
-            return { word: root, method: `去${suffix}` };
-          }
-        }
-      } catch { /* continue trying */ }
-    }
-  }
-
-  // Strategy 2: Split compound/camelCase words
-  // e.g., "convolutionsentirely" → try "convolution", "sentirely"
-  // e.g., "bestperforming" → try "performing", "perform"
-  const splitPatterns = [];
-  
-  // Find camelCase or just-joined-word boundaries
-  for (let i = 3; i < lowerWord.length - 3; i++) {
-    // Boundary: lowercase→uppercase OR common prefix end
-    if (
-      /[a-z][A-Z]/.test(lowerWord.slice(i, i + 2)) ||
-      (/[a-z]{3}/.test(lowerWord.slice(i - 3, i)) && /^[aeiou]/.test(lowerWord.slice(i)))
-    ) {
-      const part1 = lowerWord.slice(0, i);
-      const part2 = lowerWord.slice(i);
-      splitPatterns.push(part1, part2);
-      break;
-    }
-  }
-
-  // Also try splitting at common morpheme boundaries
-  for (let i = Math.max(4, lowerWord.length / 2); i < lowerWord.length - 3; i++) {
-    const part1 = lowerWord.slice(0, i);
-    const part2 = lowerWord.slice(i);
-    
-    for (const candidate of [part1, part2]) {
-      if (!splitPatterns.includes(candidate)) {
-        splitPatterns.push(candidate);
-        break;
-      }
-    }
-    break;
-  }
-
-  // Test each candidate
-  for (const candidate of splitPatterns) {
-    if (candidate.length < 3 || candidate === lowerWord) continue;
-    try {
-      // Try Oxford first
-      const oxfordResult = await fetchFromOxford(candidate);
-      if (oxfordResult && oxfordResult.meanings?.length > 0) {
-        console.log(`  [compound fix] "${word}" → "${candidate}" [oxford]`);
-        return { word: candidate, method: '拆分匹配' };
-      }
-      // Fallback to Free Dictionary
-      const testRes = await fetch(`${DICT_API_BASE}${encodeURIComponent(candidate)}`);
-      if (testRes.ok) {
-        const data = await testRes.json();
-        if (Array.isArray(data) && data.length > 0 && data[0].meaning) {
-          console.log(`  [compound fix] "${word}" → "${candidate}"`);
-          return { word: candidate, method: '拆分匹配' };
-        }
-      }
-    } catch { /* continue */ }
-  }
-
-  return null; // No correction possible
-}
 
 /**
  * Translate an English example sentence to Chinese.
@@ -899,24 +790,6 @@ const CONVERSATION_TEMPLATES = {
     { en: "I completely agree with you on this point {word}.", zh: "在这点上我{word}完全同意你的看法。" },
   ],
 };
-
-/**
- * Pick N random templates from a category without repetition.
- */
-function pickTemplates(templates, count, usedIndices = new Set()) {
-  const available = [];
-  for (let i = 0; i < templates.length; i++) {
-    if (!usedIndices.has(i)) available.push(i);
-  }
-  
-  // Shuffle available
-  for (let i = available.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [available[i], available[j]] = [available[j], available[i]];
-  }
-  
-  return available.slice(0, count).map(idx => ({ ...templates[idx], _idx: idx }));
-}
 
 /**
  * Detect common verb inflection forms and return appropriate template variants.

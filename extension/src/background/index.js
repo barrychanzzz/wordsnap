@@ -185,17 +185,4 @@ async function handleTranslate({ word }) {
   }
 }
 
-// ========================
-// Badge counter
-// ========================
-
-function updateBadgeCount(count) {
-  if (count > 0) {
-    chrome.action.setBadgeText({ text: count > 99 ? '99+' : String(count) });
-    chrome.action.setBadgeBackgroundColor({ color: '#8B6914' });  // Warm gold/brown
-  } else {
-    chrome.action.setBadgeText({ text: '' });
-  }
-}
-
 // Export for use in other modules (via global scope in SW)
